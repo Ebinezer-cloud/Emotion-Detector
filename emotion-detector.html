@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Royal Emotion Vision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080516; --bg2:#120a2e; --panel:rgba(32,19,72,.72); --panel2:rgba(20,11,48,.85);
+  --gold:#d4af37; --gold2:#f4de8c; --royal:#6d3bd2; --royal2:#9b6cff;
+  --text:#f3effd; --muted:#a99fcf; --line:rgba(212,175,55,.28); --ok:#3ecf8e; --bad:#ff4d5e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:Inter,system-ui,sans-serif;color:var(--text);
+  background:
+    radial-gradient(900px 500px at 85% -10%,rgba(109,59,210,.35),transparent 60%),
+    radial-gradient(700px 500px at -10% 20%,rgba(212,175,55,.10),transparent 60%),
+    linear-gradient(160deg,var(--bg),var(--bg2) 60%,#0b0624);
+  background-attachment:fixed;
+}
+h1,h2,h3,.brand{font-family:Cinzel,serif;letter-spacing:.04em}
+button,select,input{font-family:inherit}
+header{
+  display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:space-between;
+  padding:16px 28px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(18,10,46,.9),rgba(18,10,46,.55));backdrop-filter:blur(8px);
+  position:sticky;top:0;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700;
+  background:linear-gradient(90deg,var(--gold2),var(--gold) 60%,#fff0b8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .crown{font-size:28px;filter:drop-shadow(0 0 8px rgba(212,175,55,.6));-webkit-text-fill-color:initial}
+.brand small{display:block;font-family:Inter;font-size:11px;letter-spacing:.25em;color:var(--muted);-webkit-text-fill-color:var(--muted);font-weight:500}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{
+  background:transparent;border:1px solid transparent;color:var(--muted);padding:9px 16px;border-radius:999px;
+  cursor:pointer;font-weight:600;font-size:13.5px;transition:.2s
+}
+nav button:hover{color:var(--gold2)}
+nav button.active{color:#1a1030;background:linear-gradient(135deg,var(--gold2),var(--gold));box-shadow:0 4px 18px rgba(212,175,55,.3)}
+.pill{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:#e0a526;box-shadow:0 0 10px currentColor;color:#e0a526}
+.dot.ready{background:var(--ok);color:var(--ok)} .dot.error{background:var(--bad);color:var(--bad)}
+main{max-width:1400px;margin:0 auto;padding:24px 28px 60px}
+.tab{display:none;animation:fade .35s ease}.tab.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.card h2{font-size:15px;color:var(--gold2);margin-bottom:14px;display:flex;align-items:center;gap:8px;text-transform:uppercase}
+.grid-live{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:22px}
+@media(max-width:980px){.grid-live{grid-template-columns:1fr}}
+.stack{display:flex;flex-direction:column;gap:22px}
+.stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--gold);background:#000;aspect-ratio:4/3;
+  box-shadow:0 0 0 4px rgba(109,59,210,.25),0 18px 60px rgba(109,59,210,.35)}
+.stage canvas{width:100%;height:100%;object-fit:contain;display:block}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;padding:20px;
+  background:radial-gradient(circle at 50% 40%,rgba(109,59,210,.45),rgba(8,5,22,.95));}
+.overlay .big{font-size:56px;filter:drop-shadow(0 0 16px rgba(212,175,55,.5))}
+.overlay p{color:var(--muted);max-width:360px;font-size:14px;line-height:1.5}
+.hud{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.hud span{background:rgba(8,5,22,.75);border:1px solid var(--line);padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;color:var(--gold2)}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:flash .45s}
+@keyframes flash{0%{opacity:.8}100%{opacity:0}}
+.btn{border:1px solid var(--gold);background:transparent;color:var(--gold2);padding:10px 18px;border-radius:12px;font-weight:600;font-size:13.5px;cursor:pointer;transition:.2s}
+.btn:hover{background:rgba(212,175,55,.12);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a1030;border-color:transparent;box-shadow:0 6px 22px rgba(212,175,55,.3)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{border-color:var(--bad);color:#ff98a2}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.sm{padding:7px 12px;font-size:12.5px;border-radius:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.controls{margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.25);
+  color:var(--muted);cursor:pointer;font-size:13px;font-weight:600;user-select:none;transition:.2s}
+.chip.on{color:#fff;border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--c) 35%,transparent)}
+.field{display:flex;flex-direction:column;gap:6px;margin-top:14px;font-size:13px;color:var(--muted)}
+.field label{display:flex;justify-content:space-between}
+.field b{color:var(--gold2)}
+input[type=range]{width:100%;accent-color:var(--gold)}
+select,input[type=date]{background:rgba(0,0,0,.35);border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:10px;font-size:13px}
+.switch{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:13.5px;font-weight:500}
+.switch input{appearance:none;width:44px;height:24px;border-radius:999px;background:#2a1d55;border:1px solid var(--line);position:relative;cursor:pointer;transition:.2s}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:.2s}
+.switch input:checked{background:var(--royal)}
+.switch input:checked::after{left:22px;background:var(--gold2)}
+.faces{display:flex;flex-direction:column;gap:12px;max-height:430px;overflow:auto}
+.empty{color:var(--muted);font-size:13.5px;text-align:center;padding:22px 8px;line-height:1.6}
+.face{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:12px 14px;border-left:4px solid var(--c)}
+.face .top{display:flex;align-items:center;gap:12px}
+.face .em{font-size:34px}
+.face .nm{font-weight:700;font-size:15px}
+.face .sub{font-size:12px;color:var(--muted)}
+.face .conf{margin-left:auto;font-family:Cinzel;font-size:22px;font-weight:700;color:var(--gold2)}
+.mini{display:grid;grid-template-columns:22px 1fr 40px;gap:6px 8px;align-items:center;margin-top:10px;font-size:11.5px;color:var(--muted)}
+.bar{height:7px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--c);transition:width .25s}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.shots img{width:100%;border-radius:8px;border:1px solid var(--line);cursor:pointer;aspect-ratio:4/3;object-fit:cover}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:22px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.kpi .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+.kpi .v{font-family:Cinzel;font-size:28px;font-weight:700;margin-top:6px;background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+@media(max-width:900px){.dash{grid-template-columns:1fr}}
+.chartbox{position:relative;height:320px}
+.pct{display:flex;flex-direction:column;gap:11px}
+.pct .r{display:grid;grid-template-columns:120px 1fr 90px;align-items:center;gap:12px;font-size:13.5px}
+.pct .r .bar{height:12px}
+.pct .r span:last-child{text-align:right;color:var(--gold2);font-weight:600}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--gold2);font-weight:600;text-transform:uppercase;font-size:11.5px;letter-spacing:.1em;padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#160c38}
+td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.06)}
+tr:hover td{background:rgba(155,108,255,.08)}
+.tablewrap{max-height:560px;overflow:auto;border-radius:12px}
+.tag{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.report h3{font-size:20px;margin-bottom:4px;color:var(--gold2)}
+.insight{margin:16px 0;padding:14px 16px;border-radius:12px;border:1px dashed var(--line);background:rgba(212,175,55,.06);line-height:1.6;font-size:14px}
+.hours{display:grid;grid-template-columns:repeat(24,1fr);gap:4px;align-items:end;height:170px;margin-top:8px}
+.hcol{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--muted);gap:4px}
+.hstack{width:100%;display:flex;flex-direction:column-reverse;border-radius:4px;overflow:hidden;min-height:2px;background:rgba(255,255,255,.05)}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:34px;text-align:center;cursor:pointer;transition:.2s;background:rgba(0,0,0,.2)}
+.drop:hover,.drop.over{border-color:var(--gold);background:rgba(212,175,55,.07)}
+.drop .big{font-size:42px}
+.progress{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:14px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--royal2),var(--gold));transition:width .15s}
+.vgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;margin-top:22px}
+@media(max-width:900px){.vgrid{grid-template-columns:1fr}}
+.vstage{border-radius:14px;overflow:hidden;border:1px solid var(--gold);background:#000}
+.vstage canvas{width:100%;display:block}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(30px);background:#1c1040;border:1px solid var(--gold);color:var(--gold2);padding:11px 20px;border-radius:12px;font-size:13.5px;opacity:0;transition:.3s;z-index:50;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.spin{width:34px;height:34px;border:3px solid rgba(212,175,55,.25);border-top-color:var(--gold);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+@media print{
+  header,.toolbar,.tab:not(#tab-report){display:none!important}
+  body{background:#fff;color:#000}.card{box-shadow:none;border-color:#ccc;background:#fff}
+  .report h3,.card h2{color:#4a2a8a}.pct .r span:last-child,th{color:#4a2a8a}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="crown">👑</span><div>Royal Emotion Vision<small>FACIAL EXPRESSION INTELLIGENCE</small></div></div>
+  <nav id="nav">
+    <button data-tab="live" class="active">Live Detection</button>
+    <button data-tab="dash">Dashboard</button>
+    <button data-tab="history">History</button>
+    <button data-tab="report">Daily Report</button>
+    <button data-tab="video">Video Analysis</button>
+  </nav>
+  <div class="pill"><span class="dot" id="mdot"></span><span id="mtxt">Loading AI models…</span></div>
+</header>
+
+<main>
+<!-- LIVE -->
+<section class="tab active" id="tab-live">
+  <div class="grid-live">
+    <div>
+      <div class="stage" id="stage">
+        <canvas id="cv"></canvas>
+        <div class="hud" id="hud" hidden><span id="hFps">0 FPS</span><span id="hFaces">0 faces</span></div>
+        <div class="overlay" id="camOverlay">
+          <div class="big">🎭</div>
+          <h2 style="font-size:22px;color:var(--gold2)">Real-Time Emotion Detection</h2>
+          <p>Turn on your webcam to detect faces and read their expressions live. Everything runs in your browser — no video leaves your device.</p>
+          <button class="btn primary" id="btnStart">▶ Start Camera</button>
+        </div>
+        <div class="flash" id="flash"></div>
+      </div>
+      <div class="row controls">
+        <button class="btn primary" id="btnToggle" disabled>■ Stop Camera</button>
+        <button class="btn" id="btnShot" disabled>📸 Capture Screenshot</button>
+        <button class="btn" id="btnVoiceTest">🔊 Test Voice</button>
+      </div>
+      <p class="note">Tip: good front lighting and facing the camera improve accuracy. Confidence is calculated among the emotion categories you have enabled.</p>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <h2>🧑‍🤝‍🧑 Detected Faces</h2>
+        <div class="faces" id="faces"><div class="empty">Start the camera to see live predictions here.</div></div>
+      </div>
+      <div class="card">
+        <h2>⚙️ Customize Detection</h2>
+        <div class="chips" id="chips"></div>
+        <div class="field"><label>Detection sensitivity <b id="thrV">0.50</b></label>
+          <input type="range" id="thr" min="0.2" max="0.8" step="0.05" value="0.5"></div>
+        <div class="field"><label>Accuracy / speed</label>
+          <select id="insize"><option value="224">Fast (224)</option><option value="320" selected>Balanced (320)</option><option value="416">Precise (416)</option></select></div>
+        <div class="switch"><span>🔊 Voice feedback</span><input type="checkbox" id="voice"></div>
+        <div class="switch"><span>📝 Save predictions to history</span><input type="checkbox" id="logOn" checked></div>
+      </div>
+      <div class="card">
+        <h2>📸 Screenshots</h2>
+        <div class="shots" id="shots"></div>
+        <div class="empty" id="shotsEmpty">No screenshots yet.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="tab" id="tab-dash">
+  <div class="toolbar">
+    <h2 style="font-size:20px;color:var(--gold2)">Emotion Analytics Dashboard</h2>
+    <div class="row"><span style="color:var(--muted);font-size:13px">Range</span>
+      <select id="dRange"><option value="session">This session</option><option value="today">Today</option><option value="all">All time</option></select></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="l">Total predictions</div><div class="v" id="kTotal">0</div></div>
+    <div class="kpi"><div class="l">Dominant emotion</div><div class="v" id="kDom">—</div></div>
+    <div class="kpi"><div class="l">Average confidence</div><div class="v" id="kConf">—</div></div>
+    <div class="kpi"><div class="l">Faces right now</div><div class="v" id="kNow">0</div></div>
+  </div>
+  <div class="dash">
+    <div class="card"><h2>🥧 Emotion distribution</h2><div class="chartbox"><canvas id="chDonut"></canvas></div></div>
+    <div class="card"><h2>📈 Live mood stream</h2><div class="chartbox"><canvas id="chLine"></canvas></div></div>
+    <div class="card" style="grid-column:1/-1"><h2>📊 Percentage analysis</h2><div class="pct" id="pctList"></div></div>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section class="tab" id="tab-history">
+  <div class="card">
+    <div class="toolbar">
+      <h2 style="margin:0">🕘 Emotion history</h2>
+      <div class="row">
+        <select id="hFilter"><option value="all">All emotions</option></select>
+        <button class="btn sm" id="hCsv">⬇ Export CSV</button>
+        <button class="btn sm danger" id="hClear">🗑 Clear history</button>
+      </div>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>Time</th><th>Face</th><th>Emotion</th><th>Confidence</th><th>Source</th></tr></thead><tbody id="hBody"></tbody></table></div>
+    <p class="note" id="hNote"></p>
+  </div>
+</section>
+
+<!-- REPORT -->
+<section class="tab" id="tab-report">
+  <div class="toolbar">
+    <h2 style="font-size:20px;color:var(--gold2)">Daily Emotion Report</h2>
+    <div class="row">
+      <input type="date" id="rDate">
+      <button class="btn primary sm" id="rGen">Generate</button>
+      <button class="btn sm" id="rDl">⬇ Download report</button>
+      <button class="btn sm" id="rPrint">🖨 Print / PDF</button>
+    </div>
+  </div>
+  <div class="card report" id="rBox"><div class="empty">Pick a date and press Generate.</div></div>
+</section>
+
+<!-- VIDEO -->
+<section class="tab" id="tab-video">
+  <div class="card">
+    <h2>🎞 Video upload analysis</h2>
+    <div class="drop" id="drop"><div class="big">📁</div><p style="margin-top:8px"><b>Drop a video here</b> or click to browse</p>
+      <p class="note">MP4, WebM or MOV · analysed frame by frame in your browser</p></div>
+    <input type="file" id="vFile" accept="video/*" hidden>
+    <div class="row" style="margin-top:16px">
+      <span id="vName" style="color:var(--muted);font-size:13px">No video selected</span>
+      <span style="flex:1"></span>
+      <label style="font-size:13px;color:var(--muted)">Analyse every </label>
+      <select id="vStep"><option value="0.25">0.25 s</option><option value="0.5" selected>0.5 s</option><option value="1">1 s</option><option value="2">2 s</option></select>
+      <button class="btn primary" id="vGo" disabled>▶ Analyse</button>
+      <button class="btn danger" id="vStop" disabled>■ Cancel</button>
+    </div>
+    <div class="progress"><i id="vBar"></i></div>
+    <p class="note" id="vStatus"></p>
+  </div>
+  <div class="vgrid" id="vOut" hidden>
+    <div class="stack">
+      <div class="vstage"><canvas id="vCv"></canvas></div>
+      <div class="card"><h2>🥧 Video emotion mix</h2><div class="chartbox"><canvas id="vDonut"></canvas></div></div>
+    </div>
+    <div class="stack">
+      <div class="card"><h2>📈 Emotion timeline</h2><div class="chartbox"><canvas id="vLine"></canvas></div></div>
+      <div class="card">
+        <div class="toolbar" style="margin-bottom:8px"><h2 style="margin:0">Frame results</h2><button class="btn sm" id="vCsv">⬇ CSV</button></div>
+        <div class="tablewrap" style="max-height:300px"><table><thead><tr><th>Time</th><th>Faces</th><th>Expressions</th></tr></thead><tbody id="vBody"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const MODEL_URL='https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+const EMO=[
+ {key:'happy',  api:'happy',     label:'Happy',   emoji:'😊',color:'#f5c542',say:'happy'},
+ {key:'sad',    api:'sad',       label:'Sad',     emoji:'😢',color:'#4f8bff',say:'sad'},
+ {key:'angry',  api:'angry',     label:'Angry',   emoji:'😠',color:'#ff4d5e',say:'angry'},
+ {key:'surprise',api:'surprised',label:'Surprise',emoji:'😲',color:'#ff9f43',say:'surprised'},
+ {key:'fear',   api:'fearful',   label:'Fear',    emoji:'😨',color:'#a66bff',say:'scared'},
+ {key:'disgust',api:'disgusted', label:'Disgust', emoji:'🤢',color:'#3ecf8e',say:'disgusted'},
+ {key:'neutral',api:'neutral',   label:'Neutral', emoji:'😐',color:'#b4bbd0',say:'neutral'}
+];
+const BY=Object.fromEntries(EMO.map(e=>[e.key,e]));
+const pad=n=>String(n).padStart(2,'0');
+const pct=v=>(v*100).toFixed(1)+'%';
+const fmtDT=t=>{const d=new Date(t);return d.toLocaleDateString()+' '+d.toLocaleTimeString()};
+const dayKey=t=>new Date(t).toLocaleDateString('en-CA');
+
+/* ---------- state ---------- */
+const enabled=new Set(EMO.map(e=>e.key));
+const sessionStart=Date.now();
+const HKEY='royal_emotion_history_v1';
+let history=[];
+try{history=JSON.parse(localStorage.getItem(HKEY)||'[]')}catch(e){history=[]}
+let saveTimer=null;
+function saveHistory(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    if(history.length>20000) history=history.slice(-20000);
+    try{localStorage.setItem(HKEY,JSON.stringify(history))}catch(e){}
+  },1500);
+}
+let modelsReady=false, running=false, stream=null;
+let tracks=[], nextId=1, activeTracks=[];
+const streamBuf=[]; // live mood stream
+let lastStream=0, lastCard=0, fps=0, frames=0, fpsT=performance.now();
+
+/* ---------- ui helpers ---------- */
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200)}
+function download(name,content,mime){
+  const blob=content instanceof Blob?content:new Blob([content],{type:mime||'text/plain'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+function setStatus(s,msg){
+  $('#mdot').className='dot '+(s==='ready'?'ready':s==='error'?'error':'');
+  $('#mtxt').textContent=msg;
+}
+const tag=k=>`<span class="tag" style="--c:${BY[k].color}">${BY[k].emoji} ${BY[k].label}</span>`;
+
+/* ---------- tabs ---------- */
+$$('#nav button').forEach(b=>b.onclick=()=>{
+  $$('#nav button').forEach(x=>x.classList.toggle('active',x===b));
+  $$('.tab').forEach(t=>t.classList.toggle('active',t.id==='tab-'+b.dataset.tab));
+  const t=b.dataset.tab;
+  if(t==='dash'){initCharts();refreshDash()}
+  if(t==='history')renderHistory();
+  if(t==='report')genReport();
+});
+
+/* ---------- category chips ---------- */
+const chips=$('#chips');
+EMO.forEach(e=>{
+  const c=document.createElement('div');c.className='chip on';c.style.setProperty('--c',e.color);
+  c.textContent=`${e.emoji} ${e.label}`;
+  c.onclick=()=>{
+    if(enabled.has(e.key)){
+      if(enabled.size===1){toast('Keep at least one emotion enabled');return}
+      enabled.delete(e.key);c.classList.remove('on');
+    }else{enabled.add(e.key);c.classList.add('on')}
+  };
+  chips.appendChild(c);
+});
+$('#thr').oninput=e=>$('#thrV').textContent=(+e.target.value).toFixed(2);
+
+/* ---------- models ---------- */
+const modelsPromise=(async()=>{
+  try{
+    await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+    await faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL);
+    modelsReady=true;setStatus('ready','AI models ready');
+  }catch(err){
+    console.error(err);setStatus('error','Model load failed — check internet');
+    toast('Could not load AI models. Check your internet connection and reload.');
+  }
+})();
+
+/* ---------- emotion logic ---------- */
+function resolve(expr){
+  const probs={};let sum=0;
+  EMO.forEach(e=>{const v=enabled.has(e.key)?(expr[e.api]||0):0;probs[e.key]=v;sum+=v});
+  if(sum<=0)return null;
+  EMO.forEach(e=>probs[e.key]/=sum);
+  return probs;
+}
+function top(probs){let k='neutral',v=-1;for(const e of EMO){if(probs[e.key]>v){v=probs[e.key];k=e.key}}return[k,v]}
+const opts=(size,thr)=>new faceapi.TinyFaceDetectorOptions({inputSize:size,scoreThreshold:thr});
+
+function updateTracks(dets){
+  const now=performance.now(),used=[];
+  const items=dets.map(d=>{const b=d.detection.box;return{b:{x:b.x,y:b.y,w:b.width,h:b.height},p:resolve(d.expressions)}}).filter(i=>i.p);
+  items.forEach(it=>{
+    const cx=it.b.x+it.b.w/2,cy=it.b.y+it.b.h/2;
+    let best=null,bd=Infinity;
+    tracks.forEach(t=>{
+      if(used.includes(t))return;
+      const d=Math.hypot(t.cx-cx,t.cy-cy);
+      if(d<bd&&d<Math.max(it.b.w,t.b.w)){bd=d;best=t}
+    });
+    if(best){
+      EMO.forEach(e=>best.probs[e.key]=best.probs[e.key]*.6+it.p[e.key]*.4);
+      ['x','y','w','h'].forEach(k=>best.b[k]=best.b[k]*.5+it.b[k]*.5);
+      best.cx=cx;best.cy=cy;best.seen=now;used.push(best);
+    }else{
+      const t={id:nextId++,probs:{...it.p},b:{...it.b},cx,cy,seen:now,lastLog:0};
+      tracks.push(t);used.push(t);
+    }
+  });
+  tracks=tracks.filter(t=>now-t.seen<800);
+  return used.sort((a,b)=>a.cx-b.cx);
+}
+
+/* ---------- drawing ---------- */
+function rr(ctx,x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
+function drawFace(ctx,x,y,w,h,text,color,fs){
+  ctx.save();
+  ctx.lineWidth=Math.max(2,fs/7);ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=12;
+  const c=Math.min(w,h)*.22;ctx.beginPath();
+  [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]].forEach(([px,py,sx,sy])=>{
+    ctx.moveTo(px,py+sy*c);ctx.lineTo(px,py);ctx.lineTo(px+sx*c,py);
+  });
+  ctx.stroke();ctx.shadowBlur=0;
+  ctx.lineWidth=1;ctx.strokeStyle=color+'77';ctx.strokeRect(x,y,w,h);
+  ctx.font=`600 ${fs}px Inter, sans-serif`;
+  const tw=ctx.measureText(text).width+fs*1.2,th=fs*1.9;
+  let lx=x,ly=y-th-8;if(ly<2)ly=y+h+8;
+  if(lx+tw>ctx.canvas.width)lx=ctx.canvas.width-tw-2;
+  rr(ctx,lx,ly,tw,th,th/2);ctx.fillStyle='rgba(14,8,36,.9)';ctx.fill();
+  ctx.lineWidth=1.5;ctx.strokeStyle='#d4af37';ctx.stroke();
+  ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(text,lx+fs*.6,ly+th/2+1);
+  ctx.restore();
+}
+
+/* ---------- camera ---------- */
+const video=document.createElement('video');video.playsInline=true;video.muted=true;
+const cv=$('#cv'),ctx=cv.getContext('2d');
+async function startCam(){
+  $('#btnStart').disabled=true;$('#btnStart').textContent='Starting…';
+  try{
+    if(!modelsReady){
+      $('#camOverlay').innerHTML='<div class="spin"></div><p>Loading AI models…</p>';
+      await modelsPromise;
+      if(!modelsReady){location.reload();return}
+    }
+    stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'},audio:false});
+    video.srcObject=stream;await video.play();
+    cv.width=video.videoWidth;cv.height=video.videoHeight;
+    $('#stage').style.aspectRatio=video.videoWidth+'/'+video.videoHeight;
+    $('#camOverlay').hidden=true;$('#hud').hidden=false;
+    $('#btnToggle').disabled=false;$('#btnShot').disabled=false;
+    running=true;tracks=[];loop();
+    toast('Camera started');
+  }catch(err){
+    console.error(err);
+    $('#camOverlay').hidden=false;
+    $('#camOverlay').innerHTML=`<div class="big">🚫</div><h2 style="font-size:20px;color:var(--gold2)">Camera unavailable</h2><p>${err&&err.name==='NotAllowedError'?'Permission was denied. Allow camera access in the browser address bar, then try again.':'Could not open the webcam. If you opened this file directly, try serving it with <b>python -m http.server</b> and visit localhost.'}</p><button class="btn primary" id="btnStart">↻ Try again</button>`;
+    $('#btnStart').onclick=startCam;
+  }
+}
+function stopCam(){
+  running=false;
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=null;activeTracks=[];tracks=[];
+  ctx.clearRect(0,0,cv.width,cv.height);
+  $('#hud').hidden=true;$('#btnToggle').disabled=true;$('#btnShot').disabled=true;
+  $('#camOverlay').hidden=false;
+  $('#camOverlay').innerHTML='<div class="big">🎭</div><h2 style="font-size:22px;color:var(--gold2)">Camera stopped</h2><p>Your predictions are saved in History. Start again whenever you like.</p><button class="btn primary" id="btnStart">▶ Start Camera</button>';
+  $('#btnStart').onclick=startCam;
+  renderFaces();
+}
+$('#btnStart').onclick=startCam;
+$('#btnToggle').onclick=stopCam;
+
+async function loop(){
+  if(!running)return;
+  const W=cv.width,H=cv.height;
+  let dets=[];
+  try{
+    dets=await faceapi.detectAllFaces(video,opts(+$('#insize').value,+$('#thr').value)).withFaceExpressions();
+  }catch(e){console.error(e)}
+  if(!running)return;
+  activeTracks=updateTracks(dets);
+  // draw mirrored video
+  ctx.save();ctx.translate(W,0);ctx.scale(-1,1);ctx.drawImage(video,0,0,W,H);ctx.restore();
+  const fs=Math.max(14,Math.round(W/46));
+  activeTracks.forEach(t=>{
+    const [k,v]=top(t.probs),e=BY[k];
+    const x=W-t.b.x-t.b.w;
+    drawFace(ctx,x,t.b.y,t.b.w,t.b.h,`${e.emoji} ${e.label} ${Math.round(v*100)}%`,e.color,fs);
+  });
+  // fps
+  frames++;const now=performance.now();
+  if(now-fpsT>=1000){fps=frames*1000/(now-fpsT);frames=0;fpsT=now;
+    $('#hFps').textContent=fps.toFixed(0)+' FPS'}
+  $('#hFaces').textContent=activeTracks.length+(activeTracks.length===1?' face':' faces');
+  onFrameData(now);
+  requestAnimationFrame(loop);
+}
+
+/* ---------- per-frame bookkeeping ---------- */
+let lastSpoken=null,lastSpeakT=0,candidate=null,candSince=0;
+function onFrameData(now){
+  // history logging
+  if($('#logOn').checked){
+    activeTracks.forEach(t=>{
+      if(now-t.lastLog>=1000){
+        t.lastLog=now;const[k,v]=top(t.probs);
+        history.push({t:Date.now(),e:k,c:+v.toFixed(3),f:t.id,s:'live'});saveHistory();
+      }
+    });
+  }
+  // mood stream
+  if(now-lastStream>=500&&activeTracks.length){
+    lastStream=now;const avg={};
+    EMO.forEach(e=>avg[e.key]=activeTracks.reduce((s,t)=>s+t.probs[e.key],0)/activeTracks.length);
+    streamBuf.push(avg);if(streamBuf.length>60)streamBuf.shift();
+    if($('#tab-dash').classList.contains('active')){updateStreamChart();refreshDash()}
+  }
+  // face cards
+  if(now-lastCard>=200){lastCard=now;renderFaces()}
+  // voice
+  if($('#voice').checked&&activeTracks.length){
+    const main=activeTracks.reduce((a,b)=>b.b.w*b.b.h>a.b.w*a.b.h?b:a);
+    const[k]=top(main.probs);
+    if(k!==candidate){candidate=k;candSince=now}
+    if(now-candSince>1200&&k!==lastSpoken&&now-lastSpeakT>3000){
+      lastSpoken=k;lastSpeakT=now;
+      speak(activeTracks.length>1?`Face ${main.id} looks ${BY[k].say}`:`You look ${BY[k].say}`);
+    }
+  }
+}
+function speak(text){
+  if(!('speechSynthesis' in window)){toast('Voice not supported in this browser');return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=1;u.pitch=1;speechSynthesis.speak(u);
+}
+$('#btnVoiceTest').onclick=()=>speak('Voice feedback is working. You look happy.');
+$('#voice').onchange=e=>{lastSpoken=null;if(e.target.checked)toast('Voice feedback on')};
+
+function renderFaces(){
+  const box=$('#faces');
+  if(!running){box.innerHTML='<div class="empty">Start the camera to see live predictions here.</div>';return}
+  if(!activeTracks.length){box.innerHTML='<div class="empty">No face detected.<br>Move closer or improve the lighting.</div>';return}
+  box.innerHTML=activeTracks.map(t=>{
+    const[k,v]=top(t.probs),e=BY[k];
+    const bars=EMO.filter(x=>enabled.has(x.key)).map(x=>`<span>${x.emoji}</span><div class="bar" style="--c:${x.color}"><i style="width:${t.probs[x.key]*100}%"></i></div><span style="text-align:right">${Math.round(t.probs[x.key]*100)}%</span>`).join('');
+    return `<div class="face" style="--c:${e.color}"><div class="top"><div class="em">${e.emoji}</div><div><div class="nm">${e.label}</div><div class="sub">Face #${t.id}</div></div><div class="conf">${Math.round(v*100)}%</div></div><div class="mini">${bars}</div></div>`;
+  }).join('');
+}
+
+/* ---------- screenshot ---------- */
+$('#btnShot').onclick=()=>{
+  if(!running)return;
+  const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;
+  const x=c.getContext('2d');x.drawImage(cv,0,0);
+  const fs=Math.max(12,Math.round(c.width/60)),bh=fs*2.2;
+  x.fillStyle='rgba(14,8,36,.82)';x.fillRect(0,c.height-bh,c.width,bh);
+  x.fillStyle='#f4de8c';x.font=`600 ${fs}px Inter, sans-serif`;x.textBaseline='middle';
+  x.fillText('👑 Royal Emotion Vision  •  '+new Date().toLocaleString(),fs,c.height-bh/2);
+  const d=new Date(),name=`emotion-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.png`;
+  c.toBlob(b=>{
+    download(name,b);
+    const url=c.toDataURL('image/jpeg',.7);
+    const img=document.createElement('img');img.src=url;img.title='Click to download again';
+    img.onclick=()=>download(name,b);
+    $('#shots').prepend(img);
+    while($('#shots').children.length>9)$('#shots').lastChild.remove();
+    $('#shotsEmpty').hidden=true;
+  },'image/png');
+  const f=$('#flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+  toast('Screenshot saved');
+};
+
+/* ---------- charts ---------- */
+let donut,line,chartsInit=false;
+function initCharts(){
+  if(chartsInit)return;chartsInit=true;
+  Chart.defaults.color='#cfc7ee';Chart.defaults.font.family='Inter, sans-serif';
+  donut=new Chart($('#chDonut'),{type:'doughnut',
+    data:{labels:EMO.map(e=>e.emoji+' '+e.label),datasets:[{data:EMO.map(()=>0),backgroundColor:EMO.map(e=>e.color),borderColor:'#140b34',borderWidth:3,hoverOffset:8}]},
+    options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{usePointStyle:true}}}}});
+  line=new Chart($('#chLine'),{type:'line',
+    data:{labels:[],datasets:EMO.map(e=>({label:e.label,data:[],borderColor:e.color,backgroundColor:e.color+'22',tension:.35,pointRadius:0,borderWidth:2}))},
+    options:{maintainAspectRatio:false,animation:false,scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.07)'}},x:{display:false}},plugins:{legend:{position:'bottom',labels:{usePointStyle:true}}}}});
+  updateStreamChart();
+}
+function updateStreamChart(){
+  if(!line)return;
+  line.data.labels=streamBuf.map((_,i)=>i);
+  EMO.forEach((e,i)=>line.data.datasets[i].data=streamBuf.map(p=>+(p[e.key]*100).toFixed(1)));
+  line.update('none');
+}
+function rangeEntries(r){
+  if(r==='session')return history.filter(h=>h.t>=sessionStart);
+  if(r==='today'){const d=dayKey(Date.now());return history.filter(h=>dayKey(h.t)===d)}
+  return history;
+}
+function summarize(list){
+  const counts=Object.fromEntries(EMO.map(e=>[e.key,0]));let cs=0;
+  list.forEach(h=>{counts[h.e]=(counts[h.e]||0)+1;cs+=h.c});
+  const n=list.length;let dom=null,dv=0;
+  EMO.forEach(e=>{if(counts[e.key]>dv){dv=counts[e.key];dom=e.key}});
+  return{n,counts,dom,avg:n?cs/n:0};
+}
+function pctList(el,s){
+  el.innerHTML=EMO.map(e=>{
+    const p=s.n?s.counts[e.key]/s.n:0;
+    return `<div class="r"><span>${e.emoji} ${e.label}</span><div class="bar" style="--c:${e.color}"><i style="width:${p*100}%"></i></div><span>${pct(p)} <small style="color:var(--muted)">(${s.counts[e.key]})</small></span></div>`;
+  }).join('');
+}
+function refreshDash(){
+  if(!chartsInit)return;
+  const s=summarize(rangeEntries($('#dRange').value));
+  $('#kTotal').textContent=s.n.toLocaleString();
+  $('#kDom').textContent=s.dom?BY[s.dom].emoji+' '+BY[s.dom].label:'—';
+  $('#kConf').textContent=s.n?Math.round(s.avg*100)+'%':'—';
+  $('#kNow').textContent=running?activeTracks.length:0;
+  donut.data.datasets[0].data=EMO.map(e=>s.counts[e.key]);donut.update('none');
+  pctList($('#pctList'),s);
+}
+$('#dRange').onchange=refreshDash;
+
+/* ---------- history ---------- */
+$('#hFilter').innerHTML+=EMO.map(e=>`<option value="${e.key}">${e.emoji} ${e.label}</option>`).join('');
+$('#hFilter').onchange=renderHistory;
+function renderHistory(){
+  const f=$('#hFilter').value;
+  const list=history.filter(h=>f==='all'||h.e===f);
+  const rows=list.slice(-200).reverse();
+  $('#hBody').innerHTML=rows.length?rows.map(h=>`<tr><td>${fmtDT(h.t)}</td><td>#${h.f}</td><td>${tag(h.e)}</td><td>${Math.round(h.c*100)}%</td><td>${h.s}</td></tr>`).join(''):'<tr><td colspan="5"><div class="empty">No predictions recorded yet.</div></td></tr>';
+  $('#hNote').textContent=`Showing the latest ${rows.length} of ${list.length.toLocaleString()} records (stored locally in your browser).`;
+}
+$('#hCsv').onclick=()=>{
+  if(!history.length){toast('Nothing to export yet');return}
+  const csv='timestamp,face,emotion,confidence,source\n'+history.map(h=>`${new Date(h.t).toISOString()},${h.f},${BY[h.e].label},${h.c},${h.s}`).join('\n');
+  download('emotion-history.csv',csv,'text/csv');
+};
+$('#hClear').onclick=()=>{
+  if(!history.length)return;
+  if(confirm('Delete all saved emotion history?')){history=[];try{localStorage.removeItem(HKEY)}catch(e){}renderHistory();toast('History cleared')}
+};
+
+/* ---------- daily report ---------- */
+$('#rDate').value=dayKey(Date.now());
+function genReport(){
+  const date=$('#rDate').value||dayKey(Date.now());
+  const list=history.filter(h=>dayKey(h.t)===date);
+  const box=$('#rBox');
+  const nice=new Date(date+'T00:00:00').toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  if(!list.length){box.innerHTML=`<h3>Daily Emotion Report</h3><p style="color:var(--muted)">${nice}</p><div class="empty">No predictions were recorded on this date.</div>`;return}
+  const s=summarize(list);
+  const hours=Array.from({length:24},()=>Object.fromEntries(EMO.map(e=>[e.key,0])));
+  const htot=Array(24).fill(0);
+  list.forEach(h=>{const hr=new Date(h.t).getHours();hours[hr][h.e]++;htot[hr]++});
+  const peak=htot.indexOf(Math.max(...htot)),maxH=Math.max(...htot);
+  const pos=s.counts.happy/s.n,neg=(s.counts.sad+s.counts.angry+s.counts.fear+s.counts.disgust)/s.n,neu=(s.counts.neutral+s.counts.surprise)/s.n;
+  const mood=pos>neg+.15?'an overall positive day':neg>pos+.15?'a day with more negative expressions than positive ones':'a fairly balanced emotional day';
+  const first=new Date(list[0].t).toLocaleTimeString(),last=new Date(list[list.length-1].t).toLocaleTimeString();
+  const cols=hours.map((h,i)=>{
+    const segs=EMO.filter(e=>h[e.key]).map(e=>`<div style="flex:${h[e.key]};background:${e.color}" title="${e.label}: ${h[e.key]}"></div>`).join('');
+    return `<div class="hcol"><div class="hstack" style="height:${htot[i]/maxH*100}%">${segs}</div><span>${i}</span></div>`;
+  }).join('');
+  box.innerHTML=`
+    <h3>👑 Daily Emotion Report</h3><p style="color:var(--muted)">${nice} · ${first} – ${last}</p>
+    <div class="kpis" style="margin-top:18px">
+      <div class="kpi"><div class="l">Predictions</div><div class="v">${s.n.toLocaleString()}</div></div>
+      <div class="kpi"><div class="l">Dominant</div><div class="v">${BY[s.dom].emoji} ${BY[s.dom].label}</div></div>
+      <div class="kpi"><div class="l">Avg confidence</div><div class="v">${Math.round(s.avg*100)}%</div></div>
+      <div class="kpi"><div class="l">Peak hour</div><div class="v">${pad(peak)}:00</div></div>
+    </div>
+    <div class="insight"><b>Summary:</b> ${BY[s.dom].label} was the most frequent expression (${pct(s.counts[s.dom]/s.n)}). Positive (happy) expressions made up ${pct(pos)}, negative (sad, angry, fear, disgust) ${pct(neg)}, and neutral or surprised ${pct(neu)} — ${mood}. Activity peaked around ${pad(peak)}:00.</div>
+    <h2 style="margin-top:20px">Distribution</h2><div class="pct" id="rPct"></div>
+    <h2 style="margin-top:26px">Activity by hour</h2><div class="hours">${cols}</div>
+    <p class="note">Bars show how many predictions were recorded in each hour, coloured by emotion.</p>`;
+  pctList($('#rPct',box),s);
+}
+$('#rGen').onclick=genReport;
+$('#rDate').onchange=genReport;
+$('#rPrint').onclick=()=>{genReport();window.print()};
+$('#rDl').onclick=()=>{
+  genReport();
+  const css=$('style').textContent;
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Emotion Report ${$('#rDate').value}</title><style>${css}body{padding:30px}</style></head><body><div class="card report">${$('#rBox').innerHTML}</div></body></html>`;
+  download(`emotion-report-${$('#rDate').value}.html`,html,'text/html');
+};
+
+/* ---------- video analysis ---------- */
+let vFile=null,vCancel=false,vRes=[],vDonut,vLine;
+const drop=$('#drop'),vInput=$('#vFile');
+drop.onclick=()=>vInput.click();
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{if(e.dataTransfer.files[0])pickVideo(e.dataTransfer.files[0])});
+vInput.onchange=()=>{if(vInput.files[0])pickVideo(vInput.files[0])};
+function pickVideo(f){
+  if(!f.type.startsWith('video/')){toast('Please choose a video file');return}
+  vFile=f;$('#vName').textContent=`🎬 ${f.name} (${(f.size/1048576).toFixed(1)} MB)`;$('#vGo').disabled=false;
+}
+function seek(v,t){
+  return new Promise(res=>{
+    let done=false;const fin=()=>{if(!done){done=true;res()}};
+    v.addEventListener('seeked',fin,{once:true});setTimeout(fin,2500);
+    v.currentTime=Math.min(t,Math.max(0,v.duration-.01));
+  });
+}
+$('#vStop').onclick=()=>{vCancel=true};
+$('#vGo').onclick=async()=>{
+  if(!vFile)return;
+  if(!modelsReady){toast('Loading AI models…');await modelsPromise;if(!modelsReady)return}
+  initVideoCharts();
+  vCancel=false;vRes=[];$('#vGo').disabled=true;$('#vStop').disabled=false;$('#vOut').hidden=false;
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
+  v.src=URL.createObjectURL(vFile);
+  try{
+    await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>rej(new Error('Cannot decode this video'))});
+  }catch(e){toast(e.message);$('#vGo').disabled=false;$('#vStop').disabled=true;return}
+  const c=$('#vCv'),x=c.getContext('2d');
+  const sc=Math.min(1,960/v.videoWidth);c.width=Math.round(v.videoWidth*sc);c.height=Math.round(v.videoHeight*sc);
+  const step=+$('#vStep').value,dur=v.duration;
+  const total=Math.floor(dur/step)+1;let i=0;
+  $('#vBody').innerHTML='';
+  for(let t=0;t<=dur&&!vCancel;t+=step,i++){
+    await seek(v,t);
+    x.drawImage(v,0,0,c.width,c.height);
+    let dets=[];
+    try{dets=await faceapi.detectAllFaces(v,opts(416,+$('#thr').value-.1<.2?.2:+$('#thr').value-.1)).withFaceExpressions()}catch(e){console.error(e)}
+    const faces=[];
+    dets.sort((a,b)=>a.detection.box.x-b.detection.box.x).forEach(d=>{
+      const p=resolve(d.expressions);if(!p)return;
+      const[k,val]=top(p),b=d.detection.box;
+      faces.push({k,c:val,p});
+      drawFace(x,b.x*sc,b.y*sc,b.width*sc,b.height*sc,`${BY[k].emoji} ${BY[k].label} ${Math.round(val*100)}%`,BY[k].color,Math.max(13,Math.round(c.width/50)));
+    });
+    vRes.push({t,faces});
+    $('#vBar').style.width=Math.min(100,(i+1)/total*100)+'%';
+    $('#vStatus').textContent=`Analysing frame ${i+1} of ${total} · ${t.toFixed(2)}s / ${dur.toFixed(1)}s`;
+    if(i%4===0||t+step>dur)renderVideoResults();
+  }
+  renderVideoResults();
+  $('#vStatus').textContent=vCancel?`Cancelled after ${vRes.length} frames.`:`Done — analysed ${vRes.length} frames.`;
+  URL.revokeObjectURL(v.src);
+  $('#vGo').disabled=false;$('#vStop').disabled=true;
+  if(!vCancel)toast('Video analysis complete');
+};
+function initVideoCharts(){
+  if(vDonut)return;
+  Chart.defaults.color='#cfc7ee';Chart.defaults.font.family='Inter, sans-serif';
+  vDonut=new Chart($('#vDonut'),{type:'doughnut',data:{labels:EMO.map(e=>e.emoji+' '+e.label),datasets:[{data:EMO.map(()=>0),backgroundColor:EMO.map(e=>e.color),borderColor:'#140b34',borderWidth:3}]},options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{usePointStyle:true}}}}});
+  vLine=new Chart($('#vLine'),{type:'line',data:{labels:[],datasets:EMO.map(e=>({label:e.label,data:[],borderColor:e.color,tension:.3,pointRadius:0,borderWidth:2}))},options:{maintainAspectRatio:false,animation:false,scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.07)'}},x:{title:{display:true,text:'seconds'},grid:{display:false}}},plugins:{legend:{position:'bottom',labels:{usePointStyle:true}}}}});
+}
+function renderVideoResults(){
+  const counts=Object.fromEntries(EMO.map(e=>[e.key,0]));
+  vRes.forEach(r=>r.faces.forEach(f=>counts[f.k]++));
+  vDonut.data.datasets[0].data=EMO.map(e=>counts[e.key]);vDonut.update('none');
+  vLine.data.labels=vRes.map(r=>r.t.toFixed(1));
+  EMO.forEach((e,i)=>vLine.data.datasets[i].data=vRes.map(r=>r.faces.length?+(r.faces.reduce((s,f)=>s+f.p[e.key],0)/r.faces.length*100).toFixed(1):0));
+  vLine.update('none');
+  $('#vBody').innerHTML=vRes.slice(-300).map(r=>`<tr><td>${r.t.toFixed(2)}s</td><td>${r.faces.length}</td><td>${r.faces.length?r.faces.map(f=>`${BY[f.k].emoji} ${Math.round(f.c*100)}%`).join(' &nbsp; '):'<span style="color:var(--muted)">no face</span>'}</td></tr>`).join('');
+}
+$('#vCsv').onclick=()=>{
+  if(!vRes.length)return;
+  const rows=['time_s,face,emotion,confidence'];
+  vRes.forEach(r=>r.faces.forEach((f,i)=>rows.push(`${r.t.toFixed(2)},${i+1},${BY[f.k].label},${f.c.toFixed(3)}`)));
+  download('video-emotion-analysis.csv',rows.join('\n'),'text/csv');
+};
+
+renderHistory();
+window.addEventListener('beforeunload',()=>{try{localStorage.setItem(HKEY,JSON.stringify(history.slice(-20000)))}catch(e){}});
+})();
+</script>
+</body>
+</html>
